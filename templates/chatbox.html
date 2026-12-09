@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Box</title>
+    <link rel="stylesheet" href="./chatbox.css">
+</head>
+<body>
+
+    <div class="chat-container">
+        <!-- Chat Header -->
+        <div class="chat-header">
+            <div class="user-info">
+                <div class="avatar" id="friend-avatar">F</div>
+                <div>
+                    <h3 id="friend-display-name">Friend Name</h3>
+                    <span class="status">Online</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chat Messages Area -->
+        <div class="chat-body" id="chat-body"></div>
+
+        <!-- Message Input Box -->
+        <form class="chat-footer" id="chat-form">
+            <input type="text" id="msg-input" placeholder="Type a message..." required autocomplete="off">
+            <button type="submit" class="send-btn" id="send-sms">Send</button>
+        </form>
+    </div>
+
+    <script>
+        const myName = (localStorage.getItem("Yourname") || "").trim();
+        const myEmail = (localStorage.getItem("Youremail") || "").trim().toLowerCase();
+        const friendName = (localStorage.getItem("Friendname") || "").trim();
+        const friendEmail = (localStorage.getItem("Friendemail") || "").trim().toLowerCase();
+
+        if (!myEmail || !friendEmail) {
+            window.location.href = '/';
+        }
+
+        document.getElementById('friend-display-name').innerText = friendName || "Friend";
+        document.getElementById('friend-avatar').innerText = (friendName || "F").charAt(0).toUpperCase();
+
+        let Messageinput = document.getElementById('msg-input');
+        let Chatform = document.getElementById('chat-form');
+        let Chatbody = document.getElementById('chat-body');
+        let lastMessageCount = -1;
+
+        async function loadMessages() {
+            try {
+                const res = await fetch(`/api/messages?me=${encodeURIComponent(myEmail)}&friend=${encodeURIComponent(friendEmail)}`);
+                const messages = await res.json();
+
+                if (messages.length !== lastMessageCount) {
+                    Chatbody.innerHTML = "";
+
+                    messages.forEach(msg => {
+                        const sender = (msg.senderEmail || "").trim().toLowerCase();
+                        const isMe = (sender === myEmail);
+                        const msgClass = isMe ? 'sent' : 'received';
+                        const statusText = isMe ? ' • Sent' : '';
+                        const deleteBtn = isMe 
+                            ? `<button class="delete-btn" onclick="deleteMessage('${msg.id}')" title="Delete">🗑️</button>` 
+                            : '';
+
+                        Chatbody.innerHTML += `
+                            <div class="message ${msgClass}">
+                                <p>${msg.text}</p>
+                                <span class="time">
+                                    ${msg.time}${statusText} ${deleteBtn}
+                                </span>
+                            </div>
+                        `;
+                    });
+
+                    if (messages.length > lastMessageCount) {
+                        Chatbody.scrollTop = Chatbody.scrollHeight;
+                    }
+                    lastMessageCount = messages.length;
+                }
+            } catch (err) {
+                console.error("Messages load karne mein error:", err);
+            }
+        }
+
+        Chatform.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            let Input = Messageinput.value.trim();
+
+            if (Input !== "") {
+                let time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+                Chatbody.innerHTML += `
+                    <div class="message sent">
+                        <p>${Input}</p>
+                        <span class="time">${time} • Sending...</span>
+                    </div>
+                `;
+                Messageinput.value = "";
+                Chatbody.scrollTop = Chatbody.scrollHeight;
+
+                await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        senderName: myName,
+                        senderEmail: myEmail,
+                        receiverEmail: friendEmail,
+                        text: Input,
+                        time: time
+                    })
+                });
+
+                lastMessageCount = -1;
+                loadMessages();
+            }
+        });
+
+        async function deleteMessage(id) {
+            await fetch(`/api/messages/${id}`, { method: 'DELETE' });
+            lastMessageCount = -1;
+            loadMessages();
+        }
+
+        setInterval(loadMessages, 2000);
+        loadMessages();
+    </script>
+
+</body>
+</html>

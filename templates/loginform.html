@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Form</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <section>
+        <div class="sec-form">
+            <h1>LOGIN FORM</h1>
+            <form action="" id="authform">
+                <div class="sec-form-main">
+                    
+                    <!-- Your Info -->
+                    <div class="sec-form-inside">
+                        <h2>Your Information</h2>
+                        <label for="your-name">Input your name</label>
+                        <input type="text" name="my-name" id="your-name" placeholder="Input your name" required>
+                        
+                        <label for="your-email">Input your email</label>
+                        <input type="email" name="my-email" id="your-email" placeholder="Input your email" required>
+                        
+                        <label for="email-password">Create a Chat Password</label>
+                        <input type="password" name="my-password" id="email-password" placeholder="Create a chat password" required>
+                    </div>
+
+                    <!-- Friend Info -->
+                    <div class="sec-form-inside">
+                        <h2>Friend Information</h2>
+                        <label for="friend-name">Input your friend name</label>
+                        <input type="text" name="friend-name" id="friend-name" placeholder="Input your friend name" required>
+                        
+                        <label for="friend-email">Input your friend email</label>
+                        <input type="email" name="friend-email" id="friend-email" placeholder="Input your friend email" required>
+                    </div>
+
+                </div>
+
+                <div class="form-button">
+                    <button type="submit" class="form-btn" id="form-submit">Submit Form</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <script src="./script.js"></script>
+</body>
+</html>
